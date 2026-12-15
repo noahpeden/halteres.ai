@@ -11,7 +11,7 @@ export const generateMetadata = () => {
 };
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = 'August 30, 2026';
+  const lastUpdated = 'December 15, 2026';
 
   return (
     <div className="min-h-screen">
@@ -128,6 +128,15 @@ export default function PrivacyPolicyPage() {
                 <li>
                   <strong>Service Providers:</strong> We share information with third-party vendors
                   who perform services on our behalf, such as hosting, analytics, and AI processing.
+                </li>
+                <li>
+                  <strong>AI Providers:</strong> When you ask Halteres to write or adjust training,
+                  give feedback on a workout, or search workouts, we send the training details
+                  needed for that request (such as your goals, experience, equipment, schedule,
+                  workout history, ratings and notes, and search terms) to DeepSeek, Anthropic and
+                  OpenAI, which process it to return the result. We don&apos;t send your name,
+                  email or password. The mobile app asks for your permission before sending
+                  anything, and you can turn this off at any time in your profile.
                 </li>
                 <li>
                   <strong>Legal Requirements:</strong> We may disclose information if required by
