@@ -204,8 +204,8 @@ export default function LoginPage() {
           {showResetForm ? (
             <form onSubmit={handlePasswordReset} className="space-y-4">
               <div>
-                <label className="athlete-label block mb-1">Email</label>
-                <input
+                <label htmlFor="reset-email" className="athlete-label block mb-1">Email</label>
+                <input id="reset-email"
                   type="email"
                   placeholder="you@example.com"
                   className="athlete-input w-full"
@@ -251,8 +251,8 @@ export default function LoginPage() {
               {activeTab === 'login' ? (
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div>
-                    <label className="athlete-label block mb-1">Email</label>
-                    <input
+                    <label htmlFor="login-email" className="athlete-label block mb-1">Email</label>
+                    <input id="login-email"
                       type="email"
                       placeholder="you@example.com"
                       className="athlete-input w-full"
@@ -262,9 +262,9 @@ export default function LoginPage() {
                     />
                   </div>
                   <div>
-                    <label className="athlete-label block mb-1">Password</label>
+                    <label htmlFor="login-password" className="athlete-label block mb-1">Password</label>
                     <div className="relative">
-                      <input
+                      <input id="login-password"
                         type={showPassword ? 'text' : 'password'}
                         placeholder="Your password"
                         className="athlete-input w-full pr-12"
@@ -274,7 +274,7 @@ export default function LoginPage() {
                       />
                       <button
                         type="button"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink-mute)]"
+                        className="absolute right-0 inline-flex h-11 w-11 items-center justify-center top-1/2 -translate-y-1/2 text-[var(--ink-mute)]"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                       >
@@ -300,8 +300,8 @@ export default function LoginPage() {
               ) : (
                 <form onSubmit={handleSignup} className="space-y-4">
                   <div>
-                    <label className="athlete-label block mb-1">Email</label>
-                    <input
+                    <label htmlFor="signup-email" className="athlete-label block mb-1">Email</label>
+                    <input id="signup-email"
                       type="email"
                       placeholder="you@example.com"
                       className="athlete-input w-full"
@@ -311,9 +311,9 @@ export default function LoginPage() {
                     />
                   </div>
                   <div>
-                    <label className="athlete-label block mb-1">Password</label>
+                    <label htmlFor="signup-password" className="athlete-label block mb-1">Password</label>
                     <div className="relative">
-                      <input
+                      <input id="signup-password"
                         type={showPassword ? 'text' : 'password'}
                         placeholder="Create a password"
                         className="athlete-input w-full pr-12"
@@ -323,7 +323,7 @@ export default function LoginPage() {
                       />
                       <button
                         type="button"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink-mute)]"
+                        className="absolute right-0 inline-flex h-11 w-11 items-center justify-center top-1/2 -translate-y-1/2 text-[var(--ink-mute)]"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                       >
@@ -336,9 +336,9 @@ export default function LoginPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="athlete-label block mb-1">Confirm password</label>
+                    <label htmlFor="signup-confirm" className="athlete-label block mb-1">Confirm password</label>
                     <div className="relative">
-                      <input
+                      <input id="signup-confirm"
                         type={showPasswordConfirm ? 'text' : 'password'}
                         placeholder="Repeat password"
                         className="athlete-input w-full pr-12"
@@ -348,7 +348,7 @@ export default function LoginPage() {
                       />
                       <button
                         type="button"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink-mute)]"
+                        className="absolute right-0 inline-flex h-11 w-11 items-center justify-center top-1/2 -translate-y-1/2 text-[var(--ink-mute)]"
                         onClick={() => setShowPasswordConfirm(!showPasswordConfirm)}
                         aria-label={showPasswordConfirm ? 'Hide password' : 'Show password'}
                       >

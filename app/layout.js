@@ -41,10 +41,6 @@ export default async function RootLayout({ children }) {
       lang="en"
       data-theme="palaestra"
     >
-      <head>
-        <link rel="icon" href="/favicon.jpeg" type="image/jpeg" />
-        <link rel="manifest" href="/site.webmanifest" />
-      </head>
       <body className={`${figtree.className} palaestra-body`} suppressHydrationWarning={true}>
         <AuthProvider initialSession={session}>
           <AppChrome>

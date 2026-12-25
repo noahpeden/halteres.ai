@@ -4,15 +4,14 @@ import { metadata } from '../metadata';
 export const generateMetadata = () => {
   return {
     ...metadata,
-    title: 'Account Deletion | HalteresAI',
+    title: 'Account Deletion',
     description:
-      'How to deactivate or permanently delete your HalteresAI account, including what data is removed and typical timelines.',
+      'How to request account deletion from Halteres.',
   };
 };
 
 export default function AccountDeletionPage() {
-  const lastUpdated = 'August 30, 2026';
-
+  const lastUpdated = 'December 24, 2026';
   return (
     <div className="min-h-screen">
       <main>
@@ -39,9 +38,7 @@ export default function AccountDeletionPage() {
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-gray-900 mb-4">Overview</h2>
               <p className="text-gray-600">
-                You can deactivate your account in-app at any time, and you can request permanent
-                deletion of your account and associated data by emailing our support team. Details
-                and steps are below.
+                You can request account deletion in the app or contact support for help.
               </p>
             </section>
 
@@ -50,18 +47,17 @@ export default function AccountDeletionPage() {
               <ol className="list-decimal pl-6 text-gray-600 space-y-2">
                 <li>Open the app and go to your Profile.</li>
                 <li>
-                  Scroll to Account settings and select <strong>Delete Account</strong>.
+                  Select <strong>Delete Account</strong>.
                 </li>
                 <li>
-                  Type <strong>DELETE</strong> to confirm.
+                  Review the notice, then type <strong>DELETE</strong> to confirm.
                 </li>
                 <li>
-                  Tap <strong>Deactivate My Account</strong>.
+                  Tap <strong>Delete</strong>.
                 </li>
               </ol>
               <p className="text-gray-600 mt-4">
-                Deactivation is immediate. While deactivated, you cannot sign in or use the app. To
-                permanently remove your data, please also follow the email deletion process below.
+                The confirmation describes permanent deletion and cancellation of any linked web subscription. If deletion is not confirmed, contact support before retrying.
               </p>
             </section>
 

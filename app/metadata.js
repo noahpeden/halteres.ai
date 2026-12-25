@@ -1,9 +1,11 @@
+const description = 'Write yourself a professional training program. Self-coached. No gym required.';
+
 export const siteConfig = {
-  name: 'HalteresAI',
-  description: 'AI Programming for CrossFit Boxes & Functional Fitness Gyms',
+  name: 'Halteres',
+  description,
   url: 'https://halteres.ai',
-  ogImage: '/favicon.ico',
-  logo: '/images/logo.png',
+  ogImage: '/icon-512.png',
+  logo: '/icon-512.png',
   links: {
     twitter: 'https://twitter.com/halteresai',
     github: 'https://github.com/halteresai',
@@ -11,60 +13,28 @@ export const siteConfig = {
 };
 
 export const metadata = {
-  title: {
-    default: 'HalteresAI - AI Programming for CrossFit Boxes & Functional Fitness Gyms',
-    template: '%s | HalteresAI',
-  },
-  description:
-    'Generate 8 weeks of custom programming in 10 minutes. Equipment-specific. Fully customizable. Your programming, your brand.',
-  keywords: [
-    'CrossFit programming',
-    'CrossFit affiliate programming',
-    'gym programming software',
-    'functional fitness programming',
-    'HYROX training',
-    'AI workout generator',
-    'CrossFit box software',
-    'custom gym programming',
-    'affiliate programming',
-    'workout programming',
-  ],
-  authors: [
-    {
-      name: 'HalteresAI Team',
-      url: 'https://halteres.ai',
-    },
-  ],
-  creator: 'HalteresAI',
+  metadataBase: new URL(siteConfig.url),
+  title: { default: 'Halteres', template: '%s | Halteres' },
+  description,
+  keywords: ['training program', 'workout planning', 'strength training', 'workout tracking'],
+  creator: 'Halteres',
   icons: {
-    icon: '/favicon.ico',
-    shortcut: '/favicon.ico',
-    apple: '/favicon.ico',
+    icon: [{ url: '/icon.png', sizes: '32x32', type: 'image/png' }],
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://halteres.ai',
-    title: 'HalteresAI - AI Programming for CrossFit Boxes & Functional Fitness Gyms',
-    description:
-      'Generate 8 weeks of custom programming in 10 minutes. Equipment-specific. Fully customizable. Your programming, your brand.',
-    siteName: 'HalteresAI',
-    images: [
-      {
-        url: '/favicon.ico',
-        width: 48,
-        height: 48,
-        alt: 'HalteresAI - AI Programming for CrossFit Boxes',
-      },
-    ],
+    title: 'Halteres',
+    description,
+    siteName: 'Halteres',
+    images: [{ url: siteConfig.ogImage, width: 512, height: 512, alt: 'Halteres' }],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'HalteresAI - AI Programming for CrossFit Boxes & Functional Fitness Gyms',
-    description:
-      'Generate 8 weeks of custom programming in 10 minutes. Equipment-specific. Fully customizable. Your programming, your brand.',
-    images: ['/favicon.ico'],
-    creator: '@halteresai',
+    card: 'summary',
+    title: 'Halteres',
+    description,
+    images: [siteConfig.ogImage],
   },
   robots: {
     index: true,
