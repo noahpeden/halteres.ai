@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { createServerClient } from '@supabase/ssr';
+import { createMobileCompatibleClient } from '@/utils/supabase/mobile';
 import { createClient } from '@supabase/supabase-js';
-import { cookies } from 'next/headers';
+
 import { NextResponse } from 'next/server';
 
 const supabaseAdmin = createClient(
@@ -13,29 +13,8 @@ const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 });
 
-async function createSupabaseClient() {
-  const cookieStore = await cookies();
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    {
-      cookies: {
-        get(name) {
-          return cookieStore.get(name)?.value;
-        },
-        set(name, value, options) {
-          cookieStore.set({ name, value, ...options });
-        },
-        remove(name, options) {
-          cookieStore.set({ name, value: '', ...options });
-        },
-      },
-    }
-  );
-}
-
 export async function GET(request) {
-  const supabase = await createSupabaseClient();
+  const supabase = await createMobileCompatibleClient(request);
 
   const {
     data: { user },

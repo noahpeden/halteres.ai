@@ -1,21 +1,21 @@
 export default function manifest() {
   return {
-    name: 'Halteres AI',
-    short_name: 'Halteres AI',
-    description: 'AI-Powered Fitness Programming for Professionals',
+    name: 'Halteres',
+    short_name: 'Halteres',
+    description: 'Plan your training, adjust workouts and track results.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#152e56',
-    theme_color: '#152e56',
+    background_color: '#210634',
+    theme_color: '#210634',
     icons: [
       {
-        src: '/icon.png',
-        sizes: '32x32',
+        src: '/icon-192.png',
+        sizes: '192x192',
         type: 'image/png',
       },
       {
-        src: '/apple-icon.png',
-        sizes: '180x180',
+        src: '/icon-512.png',
+        sizes: '512x512',
         type: 'image/png',
       },
     ],

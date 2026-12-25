@@ -1,3 +1,4 @@
+import { createMobileCompatibleClient } from '@/utils/supabase/mobile';
 import { createClient } from '@supabase/supabase-js';
 import { createChatCompletion } from '@/utils/ai/provider';
 
@@ -11,10 +12,17 @@ const supabase = createClient(
 
 export async function POST(request) {
   try {
-    const { workoutResultId, userId } = await request.json();
+    const { workoutResultId } = await request.json();
 
-    if (!workoutResultId || !userId) {
-      return Response.json({ error: 'Missing workoutResultId or userId' }, { status: 400 });
+    const client = await createMobileCompatibleClient(request);
+    const {
+      data: { user },
+      error: authError,
+    } = await client.auth.getUser();
+    if (authError || !user) return Response.json({ error: 'Sign in required' }, { status: 401 });
+    const userId = user.id;
+    if (!workoutResultId) {
+      return Response.json({ error: 'Missing workoutResultId' }, { status: 400 });
     }
 
     // Fetch the workout result with related data
@@ -226,10 +234,16 @@ export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const workoutResultId = searchParams.get('workoutResultId');
-    const userId = searchParams.get('userId');
 
-    if (!workoutResultId || !userId) {
-      return Response.json({ error: 'Missing workoutResultId or userId' }, { status: 400 });
+    const client = await createMobileCompatibleClient(request);
+    const {
+      data: { user },
+      error: authError,
+    } = await client.auth.getUser();
+    if (authError || !user) return Response.json({ error: 'Sign in required' }, { status: 401 });
+    const userId = user.id;
+    if (!workoutResultId) {
+      return Response.json({ error: 'Missing workoutResultId' }, { status: 400 });
     }
 
     const { data: feedback, error } = await supabase
