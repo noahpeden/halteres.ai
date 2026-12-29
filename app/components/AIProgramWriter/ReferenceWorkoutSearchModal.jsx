@@ -85,7 +85,7 @@ export default function ReferenceWorkoutSearchModal({
         </div>
         {error && <div className="text-error mb-2">{error}</div>}
         <div className="max-h-80 overflow-y-auto">
-          {results.length === 0 && !loading && (
+          {results.length === 0 && !loading && !error && (
             <div className="text-sm text-gray-500">No workouts found. Try a different search.</div>
           )}
           <ul className="space-y-2">

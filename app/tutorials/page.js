@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import {
   BookOpen,
   Calendar,
@@ -528,10 +530,10 @@ export default function TutorialsPage() {
       <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <BookOpen className="w-16 h-16 text-primary mx-auto mb-4" />
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Platform Tutorials</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">Earlier web tutorials</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Master the complete HalteresAI platform. Learn how to generate programming, manage
-            athletes, use leaderboards, and leverage AI feedback to improve your gym.
+            These guides describe earlier web workflows and may not reflect the current app. For app help,
+            visit <Link href="/help" className="text-primary underline">Help</Link>.
           </p>
         </div>
 

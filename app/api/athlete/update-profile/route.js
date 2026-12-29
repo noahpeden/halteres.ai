@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-
+import { createMobileCompatibleClient } from '@/utils/supabase/mobile';
 async function createSupabaseClient() {
   const cookieStore = await cookies();
   return createServerClient(
@@ -24,12 +24,26 @@ async function createSupabaseClient() {
 }
 
 export async function POST(request) {
-  const supabase = await createSupabaseClient();
+  const authorization = request.headers.get('Authorization');
+  if (
+    authorization !== null &&
+    (!authorization.startsWith('Bearer ') || !authorization.slice(7).trim())
+  )
+    return NextResponse.json(
+      { success: false, error: 'Not authenticated' },
+      { status: 401 }
+    );
+  const bearerToken =
+    authorization === null ? undefined : authorization.slice(7);
+  const supabase =
+    authorization === null
+      ? await createSupabaseClient()
+      : await createMobileCompatibleClient(request);
 
   const {
     data: { user },
     error: userError,
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser(bearerToken);
 
   if (userError || !user) {
     return NextResponse.json({ success: false, error: 'Not authenticated' }, { status: 401 });

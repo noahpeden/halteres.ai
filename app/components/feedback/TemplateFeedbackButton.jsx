@@ -6,7 +6,11 @@ import { useEffect, useState } from 'react';
  * Simple thumbs up/down feedback button for workout templates
  * Shows aggregated stats and allows users to provide feedback with optional notes
  */
-export default function TemplateFeedbackButton({
+export default function TemplateFeedbackButton(props) {
+  return <WorkoutFeedback key={props.workoutId} {...props} />;
+}
+
+function WorkoutFeedback({
   workoutId,
   gymId = null,
   showStats = true,
@@ -14,47 +18,60 @@ export default function TemplateFeedbackButton({
   className = '',
 }) {
   const [userFeedback, setUserFeedback] = useState(null);
-  const [stats, setStats] = useState({ thumbs_up: 0, thumbs_down: 0, total: 0 });
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showNotesModal, setShowNotesModal] = useState(false);
   const [pendingRating, setPendingRating] = useState(null);
   const [notes, setNotes] = useState('');
 
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
-    fetchFeedback();
-  }, [workoutId]);
-
-  const fetchFeedback = async () => {
-    try {
-      const response = await fetch(`/api/workout-feedback/template?workoutId=${workoutId}`);
-      const data = await response.json();
-
-      if (data.userFeedback) {
-        setUserFeedback(data.userFeedback);
-        setNotes(data.userFeedback.notes || '');
-      }
-      if (data.stats) {
+    let active = true;
+    async function fetchFeedback() {
+      setReady(false);
+      setUserFeedback(null);
+      setNotes('');
+      setStats(null);
+      setError('');
+      try {
+        const response = await fetch(
+          `/api/workout-feedback/template?workoutId=${encodeURIComponent(workoutId)}`,
+          { cache: attempt ? 'reload' : 'no-store' }
+        );
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (!active) return;
+        setUserFeedback(data.userFeedback ?? null);
+        setNotes(data.userFeedback?.notes ?? '');
         setStats(data.stats);
+        setReady(true);
+      } catch {
+        if (active) setError('Could not load feedback.');
       }
-    } catch (err) {
-      console.error('Error fetching template feedback:', err);
     }
-  };
+    fetchFeedback();
+    return () => {
+      active = false;
+    };
+  }, [workoutId, attempt]);
 
   const handleFeedback = async (rating) => {
     // If clicking the same rating, open notes modal to edit
     if (userFeedback?.rating === rating) {
-      setPendingRating(rating);
-      setShowNotesModal(true);
+      openNotesModal(rating);
       return;
     }
 
     // If changing rating, just submit directly
-    await submitFeedback(rating, notes);
+    await submitFeedback(rating, userFeedback?.notes ?? '');
   };
 
   const submitFeedback = async (rating, feedbackNotes = '') => {
     setLoading(true);
+    setError('');
     try {
       const response = await fetch('/api/workout-feedback/template', {
         method: 'POST',
@@ -69,14 +86,14 @@ export default function TemplateFeedbackButton({
 
       const data = await response.json();
 
-      if (data.success) {
-        setUserFeedback(data.feedback);
-        setStats(data.stats);
-        setShowNotesModal(false);
-        setNotes(feedbackNotes);
-      }
-    } catch (err) {
-      console.error('Error submitting feedback:', err);
+      if (!response.ok || !data.success) throw new Error();
+      setUserFeedback(data.feedback);
+      setStats(data.stats);
+      setShowNotesModal(false);
+      setNotes(data.feedback.notes ?? '');
+      if (data.stats.total === null) setError('Feedback saved. Counts unavailable.');
+    } catch {
+      setError('Could not confirm save. Try again.');
     } finally {
       setLoading(false);
     }
@@ -87,6 +104,8 @@ export default function TemplateFeedbackButton({
   };
 
   const openNotesModal = (rating) => {
+    if (!ready || loading) return;
+    setNotes(userFeedback?.notes ?? '');
     setPendingRating(rating);
     setShowNotesModal(true);
   };
@@ -108,6 +127,7 @@ export default function TemplateFeedbackButton({
       <div className={`flex items-center gap-1 ${className}`}>
         {/* Thumbs Up */}
         <button
+          type="button"
           onClick={() => handleFeedback('thumbs_up')}
           onContextMenu={(e) => {
             e.preventDefault();
@@ -118,14 +138,14 @@ export default function TemplateFeedbackButton({
               ? 'text-success bg-success/10'
               : 'text-base-content/50 hover:text-success'
           }`}
-          disabled={loading}
+          disabled={!ready || loading}
           title="Rate positively (right-click to add notes)"
         >
           {loading ? <span className="loading loading-spinner loading-xs"></span> : <span>👍</span>}
         </button>
 
         {/* Stats */}
-        {showStats && stats.total > 0 && (
+        {showStats && stats && stats.total > 0 && (
           <span
             className={`${statsSizeClasses[size]} text-base-content/60 min-w-[3rem] text-center`}
           >
@@ -137,6 +157,7 @@ export default function TemplateFeedbackButton({
 
         {/* Thumbs Down */}
         <button
+          type="button"
           onClick={() => handleFeedback('thumbs_down')}
           onContextMenu={(e) => {
             e.preventDefault();
@@ -147,16 +168,33 @@ export default function TemplateFeedbackButton({
               ? 'text-error bg-error/10'
               : 'text-base-content/50 hover:text-error'
           }`}
-          disabled={loading}
+          disabled={!ready || loading}
           title="Rate negatively (right-click to add notes)"
         >
           {loading ? <span className="loading loading-spinner loading-xs"></span> : <span>👎</span>}
         </button>
       </div>
 
+      {error && !showNotesModal && (
+        <span role="alert">
+          {error}{' '}
+          <button
+            type="button"
+            className="link"
+            disabled={loading}
+            onClick={() => setAttempt((value) => value + 1)}
+          >
+            Reload
+          </button>
+        </span>
+      )}
+
       {/* Notes Modal */}
       <dialog
         className={`modal ${showNotesModal ? 'modal-open' : ''}`}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setShowNotesModal(false);
+        }}
         onClick={(e) => {
           if (e.target === e.currentTarget) setShowNotesModal(false);
         }}
@@ -179,14 +217,20 @@ export default function TemplateFeedbackButton({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
+          {error && <p role="alert">{error}</p>}
           <div className="modal-action">
-            <button className="btn btn-ghost" onClick={() => setShowNotesModal(false)}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setShowNotesModal(false)}
+            >
               Cancel
             </button>
             <button
+              type="button"
               className={`btn ${pendingRating === 'thumbs_up' ? 'btn-success' : 'btn-error'}`}
               onClick={handleNotesSubmit}
-              disabled={loading}
+              disabled={!ready || loading}
             >
               {loading ? <span className="loading loading-spinner loading-sm"></span> : 'Submit'}
             </button>

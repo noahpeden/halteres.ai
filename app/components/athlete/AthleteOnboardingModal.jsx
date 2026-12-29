@@ -31,6 +31,7 @@ export default function AthleteOnboardingModal({ profile, gymName, onComplete })
     height_cm: profile?.height_cm || '',
   });
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -50,6 +51,7 @@ export default function AthleteOnboardingModal({ profile, gymName, onComplete })
   };
 
   const handleComplete = async () => {
+    setSaveError(false);
     setSaving(true);
     try {
       const res = await fetch('/api/athlete/update-profile', {
@@ -62,10 +64,13 @@ export default function AthleteOnboardingModal({ profile, gymName, onComplete })
       });
 
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         onComplete?.();
+      } else {
+        setSaveError(true);
       }
     } catch (err) {
+      setSaveError(true);
       console.error('Error saving profile:', err);
     } finally {
       setSaving(false);
@@ -349,6 +354,12 @@ export default function AthleteOnboardingModal({ profile, gymName, onComplete })
 
         {/* Step Content */}
         <div className="p-4 max-h-[60vh] overflow-y-auto">{renderStep()}</div>
+
+        {saveError && (
+          <p role="alert" className="px-4 pb-2 text-sm text-red-400">
+            Could not complete setup. Please try again.
+          </p>
+        )}
 
         {/* Navigation */}
         <div className="p-4 border-t border-[var(--athlete-border)] flex items-center gap-3">
