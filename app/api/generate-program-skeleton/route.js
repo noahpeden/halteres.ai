@@ -84,7 +84,7 @@ export async function POST(request) {
     logWithTimestamp('Supabase client initialized');
 
     const requestData = await request.json();
-    logWithTimestamp('Request data received', requestData);
+    logWithTimestamp('Request data received');
 
     return await handleSkeletonGeneration(requestData, supabase);
   } catch (error) {

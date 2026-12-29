@@ -94,7 +94,7 @@ export async function POST(req) {
       const { data: programRow, error: programErr } = await supabase
         .from('programs')
         .select(
-          'id, user_id, name, description, training_methodology, gym_details, periodization, goal, focus_area, session_details, reference_input'
+          'id, name, description, training_methodology, gym_details, periodization, goal, focus_area, session_details, reference_input, entity:entities (user_id)'
         )
         .eq('id', programId)
         .single();
@@ -105,7 +105,7 @@ export async function POST(req) {
           { status: 400, headers: corsHeaders() }
         );
       }
-      if (programRow.user_id !== user.id) {
+      if (programRow.entity?.user_id !== user.id) {
         return NextResponse.json(
           { error: 'Forbidden: you do not own this program' },
           { status: 403, headers: corsHeaders() }

@@ -139,7 +139,7 @@ export async function POST(request) {
         sendEvent('status', { message: 'Connecting to database...' });
 
         const requestData = await request.json();
-        logWithTimestamp('Request data received', requestData);
+        logWithTimestamp('Request data received');
         sendEvent('status', { message: 'Processing request data...' });
 
         // Authentication check - must be before anything else

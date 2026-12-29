@@ -48,6 +48,10 @@ async function generateFeedbackEmbedding(workoutBody, notes, context) {
 
     const embedding = response.data[0].embedding;
 
+    if (!Array.isArray(embedding) || !embedding.length || !embedding.every(Number.isFinite)) {
+      return null;
+    }
+
     // Ensure 1536 dimensions
     if (embedding.length > 1536) {
       return embedding.slice(0, 1536);
@@ -56,10 +60,30 @@ async function generateFeedbackEmbedding(workoutBody, notes, context) {
     }
 
     return embedding;
-  } catch (error) {
-    console.error('Error generating feedback embedding:', error);
+  } catch {
+    console.error('Error generating feedback embedding');
     return null;
   }
+}
+
+// The feedback_rating enum contains exactly these two values. HEAD avoids
+// transferring feedback rows and the API row limit does not cap exact counts.
+async function getStats(workoutId) {
+  async function countRating(rating) {
+    const { count, error } = await supabaseAdmin
+      .from('workout_template_feedback')
+      .select('rating', { count: 'exact', head: true })
+      .eq('workout_id', workoutId)
+      .eq('rating', rating);
+    if (error || !Number.isSafeInteger(count) || count < 0) throw new Error('Count unavailable');
+    return count;
+  }
+
+  const [thumbs_up, thumbs_down] = await Promise.all([
+    countRating('thumbs_up'),
+    countRating('thumbs_down'),
+  ]);
+  return { thumbs_up, thumbs_down, total: thumbs_up + thumbs_down };
 }
 
 /**
@@ -114,9 +138,10 @@ export async function POST(request) {
       `
       )
       .eq('id', workoutId)
-      .single();
+      .maybeSingle();
 
-    if (workoutError || !workout) {
+    if (workoutError) throw new Error('Workout lookup failed');
+    if (!workout) {
       return Response.json({ error: 'Workout not found' }, { status: 404, headers: corsHeaders() });
     }
 
@@ -128,7 +153,6 @@ export async function POST(request) {
       focus_area: workout.program?.focus_area || null,
     };
 
-    // Generate embedding for the feedback (async, don't wait)
     const embedding = await generateFeedbackEmbedding(workout.body, notes, feedbackContext);
 
     // Upsert feedback (insert or update if exists)
@@ -152,35 +176,25 @@ export async function POST(request) {
       .single();
 
     if (upsertError) {
-      console.error('Error upserting feedback:', upsertError);
+      console.error('Error upserting feedback');
       return Response.json(
         { error: 'Failed to save feedback' },
         { status: 500, headers: corsHeaders() }
       );
     }
 
-    // Get aggregated stats for this workout
-    const { data: stats } = await supabaseAdmin
-      .from('workout_template_feedback')
-      .select('rating')
-      .eq('workout_id', workoutId);
-
-    const aggregatedStats = {
-      thumbs_up: stats?.filter((s) => s.rating === 'thumbs_up').length || 0,
-      thumbs_down: stats?.filter((s) => s.rating === 'thumbs_down').length || 0,
-      total: stats?.length || 0,
-    };
-
-    return Response.json(
-      {
-        success: true,
-        feedback,
-        stats: aggregatedStats,
-      },
-      { headers: corsHeaders() }
-    );
-  } catch (error) {
-    console.error('Template feedback error:', error);
+    // The upsert has committed. Keep the object shape for older clients
+    // that read stats.total directly, without inventing zero counts.
+    let stats;
+    try {
+      stats = await getStats(workoutId);
+    } catch {
+      console.error('Saved feedback counts unavailable');
+      stats = { thumbs_up: null, thumbs_down: null, total: null };
+    }
+    return Response.json({ success: true, feedback, stats }, { headers: corsHeaders() });
+  } catch {
+    console.error('Template feedback error');
     return Response.json(
       { error: 'Failed to process feedback' },
       { status: 500, headers: corsHeaders() }
@@ -204,45 +218,36 @@ export async function GET(request) {
     // Get authenticated user
     const {
       data: { user },
+      error: authError,
     } = await supabase.auth.getUser();
-
-    // Get user's feedback for this workout (if authenticated)
-    let userFeedback = null;
-    if (user) {
-      const { data } = await supabase
-        .from('workout_template_feedback')
-        .select('*')
-        .eq('workout_id', workoutId)
-        .eq('user_id', user.id)
-        .single();
-      userFeedback = data;
+    if (authError && authError.name !== 'AuthSessionMissingError') {
+      throw new Error('Unable to verify session');
     }
 
-    // Get aggregated stats (using service role to bypass RLS for stats)
-    const { data: allFeedback } = await supabaseAdmin
-      .from('workout_template_feedback')
-      .select('rating, notes, created_at')
-      .eq('workout_id', workoutId);
+    if (!user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: corsHeaders() });
+    }
 
-    const stats = {
-      thumbs_up: allFeedback?.filter((f) => f.rating === 'thumbs_up').length || 0,
-      thumbs_down: allFeedback?.filter((f) => f.rating === 'thumbs_down').length || 0,
-      total: allFeedback?.length || 0,
-      recent_notes: allFeedback
-        ?.filter((f) => f.notes)
-        .slice(0, 5)
-        .map((f) => f.notes),
-    };
+    // Get the user's own feedback for this workout
+    const { data: ownFeedback, error: feedbackError } = await supabase
+      .from('workout_template_feedback')
+      .select('*')
+      .eq('workout_id', workoutId)
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (feedbackError) throw new Error('Personal feedback unavailable');
+
+    const stats = await getStats(workoutId);
 
     return Response.json(
       {
-        userFeedback,
+        userFeedback: ownFeedback ?? null,
         stats,
       },
       { headers: corsHeaders() }
     );
-  } catch (error) {
-    console.error('Error fetching template feedback:', error);
+  } catch {
+    console.error('Error fetching template feedback');
     return Response.json(
       { error: 'Failed to fetch feedback' },
       { status: 500, headers: corsHeaders() }
@@ -281,7 +286,7 @@ export async function DELETE(request) {
       .eq('user_id', user.id);
 
     if (deleteError) {
-      console.error('Error deleting feedback:', deleteError);
+      console.error('Error deleting feedback');
       return Response.json(
         { error: 'Failed to delete feedback' },
         { status: 500, headers: corsHeaders() }
@@ -289,8 +294,8 @@ export async function DELETE(request) {
     }
 
     return Response.json({ success: true }, { headers: corsHeaders() });
-  } catch (error) {
-    console.error('Error deleting template feedback:', error);
+  } catch {
+    console.error('Error deleting template feedback');
     return Response.json(
       { error: 'Failed to delete feedback' },
       { status: 500, headers: corsHeaders() }

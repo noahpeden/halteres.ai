@@ -20,6 +20,10 @@ async function run({
   };
   const admin = {
     from: () => profileQuery,
+    rpc: async (name, args) => {
+      calls.push([name, args.p_user_id]);
+      return { error: cleanupError };
+    },
     auth: {
       admin: {
         deleteUser: async (id) => {
@@ -35,10 +39,8 @@ async function run({
         data: { user: value === 'valid' ? { id: 'owner' } : null },
       }),
     },
-    rpc: async (name, args) => {
-      calls.push([name, args.p_user_id]);
-      return { error: cleanupError };
-    },
+    // The live function is executable by the service role only.
+    rpc: async () => ({ error: { code: '42501' } }),
   };
   const mocks = {
     createClient: () => admin,

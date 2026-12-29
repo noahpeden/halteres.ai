@@ -134,9 +134,10 @@ export default function PrivacyPolicyPage() {
                   give feedback on a workout, or search workouts, we send the training details
                   needed for that request (such as your goals, experience, equipment, schedule,
                   workout history, ratings and notes, and search terms) to DeepSeek, Anthropic and
-                  OpenAI, which process it to return the result. We don&apos;t send your name,
-                  email or password. The mobile app asks for your permission before sending
-                  anything, and you can turn this off at any time in your profile.
+                  OpenAI, which process it to return the result. Notes and search terms
+                  may contain personal information. The mobile app asks for your
+                  permission before sending anything, and you can turn this off at any
+                  time in your profile.
                 </li>
                 <li>
                   <strong>Legal Requirements:</strong> We may disclose information if required by

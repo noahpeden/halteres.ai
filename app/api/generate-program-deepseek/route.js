@@ -24,7 +24,7 @@ export async function POST(request) {
     logWithTimestamp('Supabase client initialized');
 
     const requestData = await request.json();
-    logWithTimestamp('Request data received', requestData);
+    logWithTimestamp('Request data received');
 
     // Extract parameters with defaults
     const programId = requestData.programId;

@@ -67,7 +67,7 @@ export function isAnthropicDefault() {
 const DEEPSEEK_MODEL_PRO = process.env.DEEPSEEK_MODEL_PRO || 'deepseek-v4-pro';
 const DEEPSEEK_MODEL_FLASH = process.env.DEEPSEEK_MODEL_FLASH || 'deepseek-v4-flash';
 const ANTHROPIC_MODEL_PRO = process.env.ANTHROPIC_MODEL_PRO || 'claude-sonnet-4-5-20250929';
-const ANTHROPIC_MODEL_FLASH = process.env.ANTHROPIC_MODEL_FLASH || 'claude-haiku-4-5-20250514';
+const ANTHROPIC_MODEL_FLASH = process.env.ANTHROPIC_MODEL_FLASH || 'claude-haiku-4-5-20251001';
 
 function assertDeepseekConfigured() {
   if (!process.env.DEEPSEEK_API_KEY) {

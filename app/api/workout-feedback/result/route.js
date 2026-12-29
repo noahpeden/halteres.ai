@@ -57,10 +57,24 @@ async function generateResultFeedbackEmbedding(workoutBody, resultData, notes, c
     }
 
     return embedding;
-  } catch (error) {
-    console.error('Error generating result feedback embedding:', error);
+  } catch {
+    console.error('Error generating result feedback embedding');
     return null;
   }
+}
+
+async function coachesGym(userId, gymId) {
+  if (!gymId) return false;
+  const { data, error } = await supabaseAdmin
+    .from('gym_memberships')
+    .select('role')
+    .eq('gym_id', gymId)
+    .eq('user_id', userId)
+    .eq('status', 'active')
+    .in('role', ['owner', 'coach'])
+    .limit(1);
+  if (error) throw new Error('Membership lookup failed');
+  return data.length > 0;
 }
 
 /**
@@ -71,7 +85,7 @@ export async function POST(request) {
     const supabase = await createMobileCompatibleClient(request);
     const body = await request.json();
 
-    const { workoutResultId, rating, notes, gymId, feedbackType } = body;
+    const { workoutResultId, rating, notes } = body;
 
     if (!workoutResultId || !rating) {
       return Response.json(
@@ -123,22 +137,12 @@ export async function POST(request) {
       .eq('id', workoutResultId)
       .single();
 
-    if (resultError || !result) {
+    // Results the caller may not review look the same as missing ones.
+    const isOwnResult = result?.user_id === user.id;
+    if (resultError || !result || (!isOwnResult && !(await coachesGym(user.id, result.gym_id)))) {
       return Response.json(
         { error: 'Workout result not found' },
         { status: 404, headers: corsHeaders() }
-      );
-    }
-
-    // Determine feedback type
-    const determinedFeedbackType =
-      feedbackType || (user.id === result.user_id ? 'self_assessment' : 'coach_to_athlete');
-
-    // If coach_to_athlete, verify user has coach relationship
-    if (determinedFeedbackType === 'coach_to_athlete' && user.id === result.user_id) {
-      return Response.json(
-        { error: 'Cannot give coach feedback to yourself' },
-        { status: 400, headers: corsHeaders() }
       );
     }
 
@@ -167,8 +171,8 @@ export async function POST(request) {
           workout_result_id: workoutResultId,
           from_user_id: user.id,
           to_user_id: result.user_id,
-          gym_id: gymId || result.gym_id || null,
-          feedback_type: determinedFeedbackType,
+          gym_id: result.gym_id || null,
+          feedback_type: isOwnResult ? 'self_assessment' : 'coach_to_athlete',
           rating,
           notes: notes || null,
           feedback_context: feedbackContext,
@@ -182,7 +186,7 @@ export async function POST(request) {
       .single();
 
     if (upsertError) {
-      console.error('Error upserting result feedback:', upsertError);
+      console.error('Error upserting result feedback');
       return Response.json(
         { error: 'Failed to save feedback' },
         { status: 500, headers: corsHeaders() }
@@ -196,8 +200,8 @@ export async function POST(request) {
       },
       { headers: corsHeaders() }
     );
-  } catch (error) {
-    console.error('Result feedback error:', error);
+  } catch {
+    console.error('Result feedback error');
     return Response.json(
       { error: 'Failed to process feedback' },
       { status: 500, headers: corsHeaders() }

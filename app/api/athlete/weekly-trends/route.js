@@ -1,17 +1,12 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { createMobileCompatibleClient } from '@/utils/supabase/mobile';
 import { createClient } from '@supabase/supabase-js';
-
 import { NextResponse } from 'next/server';
+import { createChatCompletion } from '@/utils/ai/provider';
+import { createMobileCompatibleClient } from '@/utils/supabase/mobile';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
-
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
 
 export async function GET(request) {
   const supabase = await createMobileCompatibleClient(request);
@@ -99,14 +94,14 @@ export async function GET(request) {
     const prompt = buildTrendsPrompt(results, profile, prs, weekStart);
 
     // Generate AI analysis
-    const message = await anthropic.messages.create({
-      model: 'claude-haiku-4-5-20250514',
-      max_tokens: 1024,
-      messages: [{ role: 'user', content: prompt }],
+    const completion = await createChatCompletion({
+      tier: 'flash',
+      systemPrompt: 'You analyze training logs for a self-coached athlete and reply in JSON.',
+      userPrompt: prompt,
+      maxTokens: 1024,
+      jsonMode: true,
     });
-
-    const aiResponse = message.content[0].text;
-    const trends = parseTrendsResponse(aiResponse);
+    const trends = parseTrendsResponse(completion.content);
 
     // Store the analysis
     const analysisData = {
@@ -118,7 +113,7 @@ export async function GET(request) {
       highlights: trends.highlights,
       areas_to_focus: trends.areasToFocus,
       next_week_goals: trends.nextWeekGoals,
-      model_used: 'claude-haiku-4-5-20250514',
+      model_used: completion.model,
     };
 
     // Upsert to update or insert
@@ -129,7 +124,7 @@ export async function GET(request) {
       .single();
 
     if (saveError) {
-      console.error('Error saving trends:', saveError);
+      console.error('Error saving trends');
     }
 
     return NextResponse.json({
@@ -140,8 +135,8 @@ export async function GET(request) {
         ...(savedTrends || {}),
       },
     });
-  } catch (error) {
-    console.error('Weekly trends error:', error);
+  } catch {
+    console.error('Weekly trends failed');
     return NextResponse.json(
       { success: false, error: 'Failed to generate trends' },
       { status: 500 }
@@ -207,8 +202,8 @@ function parseTrendsResponse(response) {
     if (jsonMatch) {
       return JSON.parse(jsonMatch[0]);
     }
-  } catch (e) {
-    console.error('Error parsing trends response:', e);
+  } catch {
+    console.error('Error parsing trends response');
   }
 
   return {
