@@ -42,7 +42,10 @@ export async function POST(request) {
         await stripe.subscriptions.cancel(subscription.id);
       }
     }
-    const { error: cleanupError } = await client.rpc('delete_user_data', { p_user_id: user.id });
+    // Only the service role may execute this function. The id comes from the verified session.
+    const { error: cleanupError } = await admin.rpc('delete_user_data', {
+      p_user_id: user.id,
+    });
     if (cleanupError) throw cleanupError;
     const { error: deletionError } = await admin.auth.admin.deleteUser(user.id);
     if (deletionError) throw deletionError;

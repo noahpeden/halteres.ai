@@ -12,7 +12,7 @@
     "lint": "biome check --write .",
     "lint:check": "biome check .",
     "format": "biome format --write .",
-    "test:privacy": "node --experimental-vm-modules --test tests/privacy-*.test.mjs",
+    "test:privacy": "node --experimental-vm-modules --test tests/*.test.mjs",
     "test:prompts": "node --test app/utils/prompt-builder/*.test.js",
     "test:ai": "node --test app/utils/ai/*.test.js",
     "test:unit": "node --test app/utils/prompt-builder/*.test.js app/utils/ai/*.test.js app/utils/workoutMarkdown.test.js app/utils/billing.test.js app/utils/liftLog.test.js"

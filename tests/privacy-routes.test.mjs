@@ -40,6 +40,7 @@ const composed = Object.values(input).join(' ');
 
 for (const scenario of [
   'success',
+  'anonymous',
   'empty',
   'setup',
   'parse',
@@ -80,10 +81,11 @@ for (const scenario of [
       {
         'next/server': { NextResponse: Response },
         openai: { default: MockOpenAI },
-        '@/utils/supabase/server': {
-          createClient: async () => {
+        '@/utils/supabase/mobile': {
+          createMobileCompatibleClient: async () => {
             if (scenario === 'setup') throw failure;
-            return { rpc };
+            const user = scenario === 'anonymous' ? null : { id: 'self' };
+            return { rpc, auth: { getUser: async () => ({ data: { user } }) } };
           },
         },
       },
@@ -108,6 +110,10 @@ for (const scenario of [
       assert.equal(JSON.parse(text).workouts[0].title, 'Synthetic workout');
       assert.deepEqual(JSON.parse(text).workouts[0].tags, []);
       assert.equal(JSON.parse(text).workouts[0].difficulty, 'intermediate');
+    } else if (scenario === 'anonymous') {
+      assert.equal(response.status, 401);
+      assert.equal(embedded, undefined);
+      assert.equal(rpcCall, undefined);
     } else if (scenario === 'empty') {
       assert.equal(response.status, 200);
       assert.deepEqual(JSON.parse(text), { workouts: [] });
@@ -275,6 +281,12 @@ for (const scenario of [
     if (['personal', 'auth', 'db', 'no count', 'throws'].includes(scenario)) {
       assert.equal(status, 500);
       assert.deepEqual(data, { error: 'Failed to fetch feedback' });
+      return;
+    }
+    if (scenario === 'anonymous') {
+      assert.equal(status, 401);
+      assert.equal(queries.length, 0);
+      assert.deepEqual(Object.keys(data), ['error']);
       return;
     }
     assert.equal(status, 200);

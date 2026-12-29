@@ -224,24 +224,24 @@ export async function GET(request) {
       throw new Error('Unable to verify session');
     }
 
-    // Get user's feedback for this workout (if authenticated)
-    let userFeedback = null;
-    if (user) {
-      const { data, error } = await supabase
-        .from('workout_template_feedback')
-        .select('*')
-        .eq('workout_id', workoutId)
-        .eq('user_id', user.id)
-        .maybeSingle();
-      if (error) throw new Error('Personal feedback unavailable');
-      userFeedback = data ?? null;
+    if (!user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401, headers: corsHeaders() });
     }
+
+    // Get the user's own feedback for this workout
+    const { data: ownFeedback, error: feedbackError } = await supabase
+      .from('workout_template_feedback')
+      .select('*')
+      .eq('workout_id', workoutId)
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (feedbackError) throw new Error('Personal feedback unavailable');
 
     const stats = await getStats(workoutId);
 
     return Response.json(
       {
-        userFeedback,
+        userFeedback: ownFeedback ?? null,
         stats,
       },
       { headers: corsHeaders() }

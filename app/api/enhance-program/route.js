@@ -6,7 +6,7 @@ import {
   buildProgrammingContract,
   formatProgrammingContract,
 } from '@/utils/prompt-builder/programQuality.js';
-import { corsHeaders } from '@/utils/supabase/mobile';
+import { corsHeaders, createMobileCompatibleClient } from '@/utils/supabase/mobile';
 
 export const maxDuration = 300; // 5 minutes for enhanced thinking
 
@@ -20,6 +20,18 @@ export async function OPTIONS(_request) {
 
 export async function POST(req) {
   try {
+    const supabase = await createMobileCompatibleClient(req);
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: 'Not authenticated' },
+        { status: 401, headers: corsHeaders() }
+      );
+    }
+
     const body = await req.json();
     const {
       workouts, // array of workouts { id, title, body, ... }

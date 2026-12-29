@@ -83,7 +83,7 @@ export async function POST(request) {
     logWithTimestamp('Supabase client initialized');
 
     const requestData = await request.json();
-    logWithTimestamp('Request data received', requestData);
+    logWithTimestamp('Request data received');
 
     // Use chunked generation for all programs (simplified approach)
     const numberOfWeeks = parseInt(
@@ -1460,10 +1460,7 @@ Draw inspiration from these reference workouts when designing this program. Use 
   try {
     logWithTimestamp('Fetching feedback context for RAG');
     const feedbackContext = await getFeedbackContextForGeneration(supabase, {
-      gymId,
-      methodology: trainingMethodology,
-      goal,
-      focusArea,
+      userId: user.id,
     });
 
     feedbackPatternsContent = feedbackContext.feedbackPatternsContent || '';

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
-import { createClient } from '@/utils/supabase/server';
+import { createMobileCompatibleClient } from '@/utils/supabase/mobile';
 
 async function generateSearchEmbedding(searchText) {
   const openai = new OpenAI({
@@ -31,7 +31,15 @@ async function generateSearchEmbedding(searchText) {
 
 export async function POST(request) {
   try {
-    const supabaseClient = await createClient();
+    const supabaseClient = await createMobileCompatibleClient(request);
+    const {
+      data: { user },
+      error: authError,
+    } = await supabaseClient.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+    }
+
     const { goal, difficulty, focusArea, searchQuery } = await request.json();
 
     // Generate embedding for the search query
